@@ -6,14 +6,13 @@
             "name": "Debug STM32F303K8",
             "type": "cortex-debug",
             "request": "launch",
-
             "cwd": "${workspaceFolder}",
             "executable": "${workspaceFolder}/build/Debug/stm32f303-freertos-lab.elf",
 
             "servertype": "openocd",
             "serverpath": "${workspaceFolder}/tools/openocd-sudo.sh",
             "gdbPath": "/usr/bin/gdb-multiarch",
-
+            "objdumpPath": "/usr/bin/arm-none-eabi-objdump",
             "configFiles": [
                 "interface/stlink.cfg",
                 "target/stm32f3x.cfg"
@@ -25,7 +24,22 @@
 
             "preLaunchTask": "CMake Build Firmware",
 
-            "showDevDebugOutput": "raw"
+            "showDevDebugOutput": "raw",
+
+            "swoConfig": {
+                "enabled": false,
+                "cpuFrequency": 64000000,
+                "swoFrequency": 2000000,
+                "source": "probe",
+                "decoders": [
+                    {
+                        "type": "console",
+                        "label": "ITM printf",
+                        "port": 0
+                    }
+                ]
+            }
+
         }
     ]
 }

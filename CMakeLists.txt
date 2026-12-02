@@ -7,6 +7,7 @@ project(stm32f303-freertos-lab C ASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Flags για STM32F303K8 (ARM Cortex-M4F)
 set(MCU_FLAGS
@@ -35,6 +36,7 @@ file(GLOB STARTUP_SOURCES "drivers/Startup/*.s")
 file(GLOB HAL_SOURCES "drivers/STM32F3_Drivers/STM32F3xx_HAL_Driver/Src/*.c")
 list(FILTER HAL_SOURCES EXCLUDE REGEX ".*_template\\.c$")
 
+# FreeRTOS Kernel
 set(FREERTOS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/FreeRTOS-Kernel")
 set(FREERTOS_SOURCES
     "${FREERTOS_DIR}/tasks.c"
@@ -47,11 +49,23 @@ set(FREERTOS_SOURCES
     "${FREERTOS_DIR}/portable/MemMang/heap_4.c"
 )
 
+# SEGGER RTT & SystemView
+set(SEGGER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/SEGGER")
+set(SEGGER_SOURCES
+    "${SEGGER_DIR}/SEGGER/SEGGER_RTT.c"
+    "${SEGGER_DIR}/SEGGER/SEGGER_RTT_ASM_ARMv7M.S"
+    "${SEGGER_DIR}/SEGGER/SEGGER_RTT_printf.c"
+    "${SEGGER_DIR}/SEGGER/SEGGER_SYSVIEW.c"
+    "${SEGGER_DIR}/OS/SEGGER_SYSVIEW_FreeRTOS.c"
+    "${SEGGER_DIR}/Config/SEGGER_SYSVIEW_Config_FreeRTOS.c"
+)
+
 add_executable(${PROJECT_NAME}.elf
     ${APP_SOURCES}
     ${STARTUP_SOURCES}
     ${HAL_SOURCES}
     ${FREERTOS_SOURCES}
+    ${SEGGER_SOURCES}
 )
 
 target_include_directories(${PROJECT_NAME}.elf PRIVATE
@@ -61,6 +75,9 @@ target_include_directories(${PROJECT_NAME}.elf PRIVATE
     drivers/STM32F3_Drivers/STM32F3xx_HAL_Driver/Inc
     ${FREERTOS_DIR}/include
     ${FREERTOS_DIR}/portable/GCC/ARM_CM4F
+    ${SEGGER_DIR}/Config
+    ${SEGGER_DIR}/OS
+    ${SEGGER_DIR}/SEGGER
 )
 
 target_link_options(${PROJECT_NAME}.elf PRIVATE
