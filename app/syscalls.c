@@ -29,6 +29,45 @@
 #include <time.h>
 #include <sys/time.h>
 #include <sys/times.h>
+#include <stdint.h>
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////
+//					Implementation of printf like feature using ARM Cortex M3/M4/ ITM functionality
+//					This function will not work for ARM Cortex M0/M0+
+//					If you are using Cortex M0, then you can use semihosting feature of openOCD
+/////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//Debug Exception and Monitor Control Register base address
+#define DEMCR        			*((volatile uint32_t*) 0xE000EDFCU )
+
+/* ITM register addresses */
+#define ITM_STIMULUS_PORT0   	*((volatile uint32_t*) 0xE0000000 )
+#define ITM_TRACE_EN          	*((volatile uint32_t*) 0xE0000E00 )
+
+
+void ITM_SendChar(uint8_t ch)
+{
+    // Check whether trace and ITM are enabled.
+    if ((DEMCR & (1U << 24)) == 0U)
+    {
+        return;
+    }
+
+    // Check whether stimulus port 0 is enabled.
+    if ((ITM_TRACE_EN & (1U << 0)) == 0U)
+    {
+        return;
+    }
+
+    // Do not block if the debugger/SWO is not ready.
+    if ((ITM_STIMULUS_PORT0 & 1U) == 0U)
+    {
+        return;
+    }
+
+    ITM_STIMULUS_PORT0 = ch;
+}
 
 
 /* Variables */
@@ -85,6 +124,7 @@ __attribute__((weak)) int _write(int file, char *ptr, int len)
   for (DataIdx = 0; DataIdx < len; DataIdx++)
   {
     __io_putchar(*ptr++);
+    //ITM_SendChar(*ptr++);
   }
   return len;
 }
