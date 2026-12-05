@@ -9,6 +9,16 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Επιλογή ενεργής άσκησης (π.χ. -DEXERCISE=01_tasks_systemview ή -DEXERCISE=02_led_tasks)
+set(EXERCISE "01_tasks_systemview" CACHE STRING "Active exercise folder under exercises/")
+set(EXERCISE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/exercises/${EXERCISE}")
+
+if(NOT EXISTS "${EXERCISE_DIR}")
+    message(FATAL_ERROR "Exercise directory not found: ${EXERCISE_DIR}")
+endif()
+
+set(TARGET_NAME "${PROJECT_NAME}-${EXERCISE}")
+
 # Flags για STM32F303K8 (ARM Cortex-M4F)
 set(MCU_FLAGS
     -mcpu=cortex-m4
@@ -30,13 +40,13 @@ add_compile_definitions(
     STM32F303x8
 )
 
-# Συλλογή Source Files
-file(GLOB APP_SOURCES "app/*.c")
+# Συλλογή Source Files (ιδιαίτερα αρχεία άσκησης + κοινά drivers/RTOS/SEGGER)
+file(GLOB APP_SOURCES "${EXERCISE_DIR}/Src/*.c")
 file(GLOB STARTUP_SOURCES "drivers/Startup/*.s")
 file(GLOB HAL_SOURCES "drivers/STM32F3_Drivers/STM32F3xx_HAL_Driver/Src/*.c")
 list(FILTER HAL_SOURCES EXCLUDE REGEX ".*_template\\.c$")
 
-# FreeRTOS Kernel
+# FreeRTOS Kernel (Κοινό)
 set(FREERTOS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/FreeRTOS-Kernel")
 set(FREERTOS_SOURCES
     "${FREERTOS_DIR}/tasks.c"
@@ -49,7 +59,7 @@ set(FREERTOS_SOURCES
     "${FREERTOS_DIR}/portable/MemMang/heap_4.c"
 )
 
-# SEGGER RTT & SystemView
+# SEGGER RTT & SystemView (Κοινό)
 set(SEGGER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/SEGGER")
 set(SEGGER_SOURCES
     "${SEGGER_DIR}/SEGGER/SEGGER_RTT.c"
@@ -60,7 +70,7 @@ set(SEGGER_SOURCES
     "${SEGGER_DIR}/Config/SEGGER_SYSVIEW_Config_FreeRTOS.c"
 )
 
-add_executable(${PROJECT_NAME}.elf
+add_executable(${TARGET_NAME}.elf
     ${APP_SOURCES}
     ${STARTUP_SOURCES}
     ${HAL_SOURCES}
@@ -68,8 +78,9 @@ add_executable(${PROJECT_NAME}.elf
     ${SEGGER_SOURCES}
 )
 
-target_include_directories(${PROJECT_NAME}.elf PRIVATE
-    app
+# Το ${EXERCISE_DIR}/Inc μπαίνει πρώτο ώστε να υπερισχύουν τα config headers της άσκησης
+target_include_directories(${TARGET_NAME}.elf PRIVATE
+    "${EXERCISE_DIR}/Inc"
     drivers/STM32F3_Drivers/CMSIS_Core/CMSIS/Core/Include
     drivers/STM32F3_Drivers/CMSIS_Device_F3/Include
     drivers/STM32F3_Drivers/STM32F3xx_HAL_Driver/Inc
@@ -80,18 +91,18 @@ target_include_directories(${PROJECT_NAME}.elf PRIVATE
     ${SEGGER_DIR}/SEGGER
 )
 
-target_link_options(${PROJECT_NAME}.elf PRIVATE
+target_link_options(${TARGET_NAME}.elf PRIVATE
     ${MCU_FLAGS}
     -T${CMAKE_CURRENT_SOURCE_DIR}/drivers/STM32F303K8TX_FLASH.ld
     -specs=nano.specs
-    -Wl,-Map=${PROJECT_BINARY_DIR}/${PROJECT_NAME}.map,--cref
+    -Wl,-Map=${PROJECT_BINARY_DIR}/${TARGET_NAME}.map,--cref
     -Wl,--gc-sections
     -static
     -Wl,--start-group -lc -lm -Wl,--end-group
 )
 
-add_custom_command(TARGET ${PROJECT_NAME}.elf POST_BUILD
-    COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:${PROJECT_NAME}.elf> ${PROJECT_NAME}.hex
-    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${PROJECT_NAME}.elf> ${PROJECT_NAME}.bin
-    COMMAND ${CMAKE_SIZE} $<TARGET_FILE:${PROJECT_NAME}.elf>
+add_custom_command(TARGET ${TARGET_NAME}.elf POST_BUILD
+    COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:${TARGET_NAME}.elf> ${TARGET_NAME}.hex
+    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${TARGET_NAME}.elf> ${TARGET_NAME}.bin
+    COMMAND ${CMAKE_SIZE} $<TARGET_FILE:${TARGET_NAME}.elf>
 )
