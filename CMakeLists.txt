@@ -41,7 +41,7 @@ add_compile_definitions(
 )
 
 # Συλλογή Source Files (ιδιαίτερα αρχεία άσκησης + κοινά drivers/RTOS/SEGGER)
-file(GLOB APP_SOURCES "${EXERCISE_DIR}/Src/*.c")
+file(GLOB APP_SOURCES CONFIGURE_DEPENDS "${EXERCISE_DIR}/Src/*.c")
 file(GLOB STARTUP_SOURCES "drivers/Startup/*.s")
 file(GLOB HAL_SOURCES "drivers/STM32F3_Drivers/STM32F3xx_HAL_Driver/Src/*.c")
 list(FILTER HAL_SOURCES EXCLUDE REGEX ".*_template\\.c$")
