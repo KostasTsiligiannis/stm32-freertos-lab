@@ -1,0 +1,6 @@
+r
+h
+loadfile "\\wsl$\Ubuntu-22.04\home\tsili\stm32-freertos-lab\build\Debug\stm32f303-freertos-lab.elf"
+r
+g
+q
