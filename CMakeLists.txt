@@ -17,6 +17,13 @@ if(NOT EXISTS "${EXERCISE_DIR}")
     message(FATAL_ERROR "Exercise directory not found: ${EXERCISE_DIR}")
 endif()
 
+# Προτίμηση τοπικού drivers της άσκησης, αλλιώς fallback στον κοινό drivers στη ρίζα
+if(EXISTS "${EXERCISE_DIR}/drivers/STM32F303K8TX_FLASH.ld")
+    set(EXERCISE_DRIVERS_DIR "${EXERCISE_DIR}/drivers")
+else()
+    set(EXERCISE_DRIVERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/drivers")
+endif()
+
 set(TARGET_NAME "${PROJECT_NAME}-${EXERCISE}")
 
 # Flags για STM32F303K8 (ARM Cortex-M4F)
@@ -40,10 +47,10 @@ add_compile_definitions(
     STM32F303x8
 )
 
-# Συλλογή Source Files (ιδιαίτερα αρχεία άσκησης + κοινά drivers/RTOS/SEGGER)
+# Συλλογή Source Files (αρχεία άσκησης + drivers άσκησης + κοινά RTOS/SEGGER)
 file(GLOB APP_SOURCES CONFIGURE_DEPENDS "${EXERCISE_DIR}/Src/*.c")
-file(GLOB STARTUP_SOURCES "drivers/Startup/*.s")
-file(GLOB HAL_SOURCES "drivers/STM32F3_Drivers/STM32F3xx_HAL_Driver/Src/*.c")
+file(GLOB STARTUP_SOURCES CONFIGURE_DEPENDS "${EXERCISE_DRIVERS_DIR}/Startup/*.s")
+file(GLOB HAL_SOURCES CONFIGURE_DEPENDS "${EXERCISE_DRIVERS_DIR}/STM32F3_Drivers/STM32F3xx_HAL_Driver/Src/*.c")
 list(FILTER HAL_SOURCES EXCLUDE REGEX ".*_template\\.c$")
 
 # FreeRTOS Kernel (Κοινό)
@@ -81,9 +88,9 @@ add_executable(${TARGET_NAME}.elf
 # Το ${EXERCISE_DIR}/Inc μπαίνει πρώτο ώστε να υπερισχύουν τα config headers της άσκησης
 target_include_directories(${TARGET_NAME}.elf PRIVATE
     "${EXERCISE_DIR}/Inc"
-    drivers/STM32F3_Drivers/CMSIS_Core/CMSIS/Core/Include
-    drivers/STM32F3_Drivers/CMSIS_Device_F3/Include
-    drivers/STM32F3_Drivers/STM32F3xx_HAL_Driver/Inc
+    "${EXERCISE_DRIVERS_DIR}/STM32F3_Drivers/CMSIS_Core/CMSIS/Core/Include"
+    "${EXERCISE_DRIVERS_DIR}/STM32F3_Drivers/CMSIS_Device_F3/Include"
+    "${EXERCISE_DRIVERS_DIR}/STM32F3_Drivers/STM32F3xx_HAL_Driver/Inc"
     ${FREERTOS_DIR}/include
     ${FREERTOS_DIR}/portable/GCC/ARM_CM4F
     ${SEGGER_DIR}/Config
@@ -93,7 +100,7 @@ target_include_directories(${TARGET_NAME}.elf PRIVATE
 
 target_link_options(${TARGET_NAME}.elf PRIVATE
     ${MCU_FLAGS}
-    -T${CMAKE_CURRENT_SOURCE_DIR}/drivers/STM32F303K8TX_FLASH.ld
+    -T${EXERCISE_DRIVERS_DIR}/STM32F303K8TX_FLASH.ld
     -specs=nano.specs
     -Wl,-Map=${PROJECT_BINARY_DIR}/${TARGET_NAME}.map,--cref
     -Wl,--gc-sections
