@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ ! -d "tests" ] || [ -z "$(ls -A tests/*.c 2>/dev/null)" ]; then
+  echo "No off-target unit tests found in tests/. Skipping."
+  exit 0
+fi
+
 mkdir -p build/host-test
 
 cppcheck --enable=warning,performance,portability --error-exitcode=1 \
