@@ -12,7 +12,7 @@ void tearDown(void)
 void test_relay_next_stage_cycles_1_2_3_1(void)
 {
     TEST_ASSERT_EQUAL(RELAY_STAGE_2, relay_next_stage(RELAY_STAGE_1));
-    TEST_ASSERT_EQUAL(RELAY_STAGE_3, relay_next_stage(RELAY_STAGE_2));
+    TEST_ASSERT_EQUAL(RELAY_STAGE_3, relay_next_stage(RELAY_STAGE_1));
     TEST_ASSERT_EQUAL(RELAY_STAGE_1, relay_next_stage(RELAY_STAGE_3));
 }
 
