@@ -11,3 +11,5 @@ cmake-build-*/
 .idea/
 .DS_Store
 *.svdat
+exercises/**/drivers/
+exercises/**/Documentation/
