@@ -9,7 +9,7 @@
       "toolchainFile": "${sourceDir}/cubeide-gcc.cmake",
       "cacheVariables": {
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "EXERCISE": "05_isr_yield_notify"
+        "EXERCISE": "$env{EXERCISE}"
       }
     },
     {

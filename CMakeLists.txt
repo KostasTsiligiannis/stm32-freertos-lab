@@ -108,6 +108,18 @@ target_link_options(${TARGET_NAME}.elf PRIVATE
     -Wl,--start-group -lc -lm -Wl,--end-group
 )
 
+# Αυτόματη δημιουργία του flash.jlink για την ενεργή άσκηση
+file(WRITE "${CMAKE_CURRENT_SOURCE_DIR}/flash.jlink"
+"device STM32F303K8\n"
+"si SWD\n"
+"speed 4000\n"
+"connect\n"
+"loadfile \"\\\\wsl$\\Ubuntu-22.04\\home\\tsili\\stm32-freertos-lab\\build\\Debug\\${TARGET_NAME}.bin\" 0x08000000\n"
+"r\n"
+"g\n"
+"q\n"
+)
+
 add_custom_command(TARGET ${TARGET_NAME}.elf POST_BUILD
     COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:${TARGET_NAME}.elf> ${TARGET_NAME}.hex
     COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${TARGET_NAME}.elf> ${TARGET_NAME}.bin
