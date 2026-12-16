@@ -9,8 +9,11 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Επιλογή ενεργής άσκησης (π.χ. -DEXERCISE=01_tasks_systemview ή -DEXERCISE=02_led_tasks)
-set(EXERCISE "01_tasks_systemview" CACHE STRING "Active exercise folder under exercises/")
+# Επιλογή ενεργής άσκησης (π.χ. -DEXERCISE=01_tasks_systemview ή -DEXERCISE=06_task_priority)
+set(EXERCISE "06_task_priority" CACHE STRING "Active exercise folder under exercises/")
+if("${EXERCISE}" STREQUAL "")
+    set(EXERCISE "06_task_priority" CACHE STRING "Active exercise folder under exercises/" FORCE)
+endif()
 set(EXERCISE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/exercises/${EXERCISE}")
 
 if(NOT EXISTS "${EXERCISE_DIR}")
