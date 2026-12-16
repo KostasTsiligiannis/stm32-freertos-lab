@@ -2,10 +2,18 @@
 set -euo pipefail
 
 PRESET="${1:-Debug}"
-ELF_PATH="build/${PRESET}/stm32f303-freertos-lab.elf"
+BUILD_DIR="build/${PRESET}"
+ELF_PATH=""
 
-if [ ! -f "${ELF_PATH}" ]; then
-  echo "Δεν βρέθηκε το ${ELF_PATH}. Κάνε πρώτα build."
+for candidate in "${BUILD_DIR}"/stm32f303-freertos-lab-*.elf "${BUILD_DIR}/stm32f303-freertos-lab.elf"; do
+  if [ -f "${candidate}" ]; then
+    ELF_PATH="${candidate}"
+    break
+  fi
+done
+
+if [ -z "${ELF_PATH}" ]; then
+  echo "Δεν βρέθηκε το .elf μέσα στο ${BUILD_DIR}. Κάνε πρώτα build."
   exit 1
 fi
 

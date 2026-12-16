@@ -1,6 +1,9 @@
+device STM32F303K8
+si SWD
+speed 4000
 r
 h
-loadfile "\\wsl$\Ubuntu-22.04\home\tsili\stm32-freertos-lab\build\Debug\stm32f303-freertos-lab.elf"
+loadfile "\\wsl$\Ubuntu-22.04\home\tsili\stm32-freertos-lab\build\Debug\stm32f303-freertos-lab-05_isr_yield_notify.bin" 0x08000000
 r
 g
 q

@@ -3,9 +3,27 @@
         {
             "name": "STM32F303K8",
             "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+            "includePath": [
+                "${workspaceFolder}/exercises/05_isr_yield_notify/Inc",
+                "${workspaceFolder}/exercises/04_task_notify/Inc",
+                "${workspaceFolder}/tests",
+                "${workspaceFolder}/third_party/Unity/src"
+            ],
             "compilerPath": "/usr/bin/arm-none-eabi-gcc",
             "cStandard": "c11",
             "intelliSenseMode": "linux-gcc-arm"
+        },
+        {
+            "name": "Host-Tests",
+            "includePath": [
+                "${workspaceFolder}/exercises/05_isr_yield_notify/Inc",
+                "${workspaceFolder}/exercises/04_task_notify/Inc",
+                "${workspaceFolder}/tests",
+                "${workspaceFolder}/third_party/Unity/src"
+            ],
+            "compilerPath": "/usr/bin/gcc",
+            "cStandard": "c11",
+            "intelliSenseMode": "linux-gcc-x64"
         }
     ],
     "version": 4
